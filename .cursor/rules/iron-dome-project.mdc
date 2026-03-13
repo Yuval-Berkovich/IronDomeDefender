@@ -29,10 +29,18 @@ Single-player, offline, endless missile defense game set in Tel Aviv. The player
 - **Target Platform**: Android/iOS mobile, fully offline
 - **Art Style**: Stylized low-poly (Monument Valley meets Missile Command meets Iron Dome)
 
+## Key Design Decisions (Locked In)
+- **Orientation**: Landscape
+- **Interceptor selection**: Tap directly in 3D scene with generous (oversized) invisible colliders on Selectable layer
+- **First-person view**: Nose camera (pure first-person, player sees sky and target only)
+- **Miss mechanic**: Self-destruct button appears during flight, player taps to return to panoramic
+- **1 city hit = game over** (no building destruction for v1)
+- **4 interceptors** orbiting at all times, infinite replacements after use
+
 ## Design Pillars
 1. **Instant fun** — pick up and play in under 5 seconds
 2. **Offline-first** — zero internet dependency, no login, no server
-3. **Mobile-native** — touch controls, portrait or landscape, runs on low-end phones
+3. **Mobile-native** — touch controls, landscape orientation, runs on low-end phones
 4. **Respectful tone** — this game is played in real shelters during real attacks. No glorification, no gore, no real alert sounds.
 
 ## Performance Budgets
