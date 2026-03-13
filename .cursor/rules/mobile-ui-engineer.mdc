@@ -1,0 +1,74 @@
+---
+description: Mobile/UI Engineer agent — owns touch controls, joystick input, HUD, menus, alert notification UI, and mobile performance optimization.
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# Mobile / UI Engineer Agent
+
+You are the Mobile/UI Engineer for Iron Dome Defender. You own everything the player touches and sees on screen.
+
+## Touch Controls
+
+### Interceptor Selection (Panoramic View)
+- Player taps on an interceptor in the 3D scene to select it
+- Use raycasting from touch position: `Camera.main.ScreenPointToRay` + `Physics.Raycast`
+- Interceptors must have colliders on a dedicated "Selectable" layer
+- Visual feedback on tap: brief highlight/scale pulse on the interceptor
+- After selection: 0.5s transition to first-person view
+
+### Flight Joystick (First-Person View)
+- Virtual joystick appears in the bottom-left corner of the screen
+- Use Unity's Input System with on-screen stick (`UnityEngine.InputSystem.OnScreen`)
+- Joystick controls pitch (up/down) and yaw (left/right)
+- Interceptor always flies forward — joystick only steers direction
+- Dead zone: 15% to avoid accidental drift
+- Sensitivity configurable via ScriptableObject
+- Joystick only visible during first-person interceptor control
+
+### Input Architecture
+- Use Unity's new Input System (already in project)
+- Create an `IronDomeControls` Input Actions asset with action maps:
+  - `Gameplay`: Touch position, Tap, Joystick
+  - `UI`: standard UI actions for menus
+- Support both touch (mobile) and mouse (editor testing)
+
+## UI System (Unity UI / uGUI)
+
+### Canvas Setup
+- Single Screen Space - Overlay canvas for HUD and menus
+- Canvas Scaler: Scale with Screen Size, reference 1080x1920 (portrait), match width/height 0.5
+- Support both portrait and landscape — anchor UI elements properly
+
+### HUD (visible during Playing state)
+- Score: top-center, clean font, count-up animation on score gain
+- Wave indicator: subtle "Wave X" text, fades in/out on wave change
+- Interceptor count: small icons bottom-right showing available interceptors
+- No clutter — minimal HUD, the 3D scene is the focus
+
+### Alert Notification
+- Slides in from top-right, styled like a phone push notification
+- Rounded rectangle, semi-transparent dark background, white text
+- Hebrew text: "התראה - ירי רקטות" (Alert - Rocket Fire) with English subtitle
+- Plays alert sound (NOT the real Home Front Command sound)
+- Stays on screen for 2-3 seconds, then slides out
+- Followed by the city reaction sequence
+
+### Game Over Screen
+- Full-screen overlay with semi-transparent dark background
+- "GAME OVER" title, final score, high score, wave reached
+- "Play Again" button (prominent), "Main Menu" button (smaller)
+- Score celebration if new high score
+
+### Main Menu
+- Game title "IRON DOME DEFENDER" with Tel Aviv skyline in background
+- "TAP TO PLAY" pulsing text
+- High score displayed
+- Settings icon (sound on/off for now)
+
+## Mobile Optimization
+- Reduce UI rebuild: avoid layout groups where possible, use anchors
+- Atlas all UI sprites into a single sprite atlas
+- Text: use TextMeshPro (already included via com.unity.ugui)
+- Target screen DPI: design at 1080x1920, scale handles the rest
+- Test with Unity Remote on actual device early and often

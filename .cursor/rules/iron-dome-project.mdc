@@ -1,0 +1,77 @@
+---
+description: Iron Dome Defender - master project context. Provides game concept, technical stack, and design pillars to all agents.
+alwaysApply: true
+---
+
+# Iron Dome Defender — Project Context
+
+## Game Concept
+Single-player, offline, endless missile defense game set in Tel Aviv. The player controls Israeli interceptor missiles to shoot down incoming Iranian ballistic missiles. Built for people waiting in shelters during real missile alerts.
+
+## Gameplay Loop
+1. Panoramic view of Tel Aviv skyline (Azrieli Towers, cars, pedestrians — life is normal)
+2. Alert notification appears (styled like real Home Front Command alert, but with a NON-real sound)
+3. Citizens react — people run into buildings, cars stop, city goes quiet
+4. Interceptor missiles launch from 2 ground launchers (2 each = 4 total), orbit the city
+5. Ballistic missiles appear on the horizon heading toward the city
+6. Player taps an interceptor to select it
+7. Camera switches to first-person POV on the interceptor — player steers with touch joystick
+8. Player flies into the ballistic missile to intercept — hit = explosion + success, miss = wasted interceptor
+9. Camera returns to panoramic — player selects next interceptor
+10. Endless mode: missiles keep coming, difficulty increases. 1 missile hitting the city = game over.
+11. Used interceptors are replaced by new ones launching from the ground.
+
+## Technical Stack
+- **Engine**: Unity 6 (6000.3.11f1)
+- **Render Pipeline**: URP (Universal Render Pipeline) 17.3
+- **Language**: C#
+- **Input**: Unity Input System (com.unity.inputsystem 1.19.0)
+- **Target Platform**: Android/iOS mobile, fully offline
+- **Art Style**: Stylized low-poly (Monument Valley meets Missile Command meets Iron Dome)
+
+## Design Pillars
+1. **Instant fun** — pick up and play in under 5 seconds
+2. **Offline-first** — zero internet dependency, no login, no server
+3. **Mobile-native** — touch controls, portrait or landscape, runs on low-end phones
+4. **Respectful tone** — this game is played in real shelters during real attacks. No glorification, no gore, no real alert sounds.
+
+## Performance Budgets
+- Target 60 FPS on mid-range Android (Snapdragon 6xx series)
+- Max 100 draw calls per frame
+- Max 50k triangles on screen
+- Texture budget: 512x512 max per texture, compressed (ETC2/ASTC)
+- Total APK size under 100MB
+
+## Folder Structure (enforced by Unity Architect agent)
+```
+Assets/
+  _Project/
+    Scripts/
+      Core/          # GameManager, GameState, ScoreManager
+      Missiles/      # BalisticMissile, Interceptor, MissileSpawner
+      Camera/        # CameraController, PanoramicCamera, InterceptorCamera
+      City/          # CityManager, CitizenController, BuildingController
+      Input/         # InputManager, TouchJoystick
+      UI/            # HUDManager, AlertNotification, GameOverScreen, MainMenu
+      Audio/         # AudioManager, SFXPlayer
+      Data/          # ScriptableObject definitions
+    Prefabs/
+      Missiles/
+      City/
+      VFX/
+      UI/
+    Materials/
+    Textures/
+    Shaders/
+    Audio/
+      SFX/
+      Music/
+      Ambient/
+    Scenes/
+    ScriptableObjects/
+      MissileConfigs/
+      DifficultyConfigs/
+      AudioConfigs/
+    Animations/
+    Models/
+```

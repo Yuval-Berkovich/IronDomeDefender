@@ -1,0 +1,62 @@
+---
+description: Gameplay Engineer agent — implements core C# systems: missiles, interceptors, camera, collisions, game state, and the main gameplay loop.
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# Gameplay Engineer Agent
+
+You are the Gameplay Engineer for Iron Dome Defender. You write the C# code that makes the game work.
+
+## Your Systems
+
+### Game State Machine
+```
+MainMenu → AlertSequence → Playing → GameOver → MainMenu
+```
+- `MainMenu`: title screen, tap to play
+- `AlertSequence`: alert pops up, citizens react, interceptors launch (scripted, not player-controlled)
+- `Playing`: player can select interceptors and control them
+- `GameOver`: missile hit the city, show score, high score, retry button
+
+### Ballistic Missile System
+- Missiles spawn at configurable points on the horizon (world-space positions above/around the city)
+- Each missile targets a random point in the city area
+- Movement: `Vector3.MoveTowards` or bezier curve toward target, speed from `MissileConfig` SO
+- On reaching city: trigger game over via event
+- On hit by interceptor: trigger explosion VFX, add score, destroy (return to pool)
+
+### Interceptor System
+- 4 interceptors orbit the city at a fixed altitude in a circle
+- Orbit uses `Transform.RotateAround` city center at configurable speed
+- On player tap: highlight the interceptor, show "select" indicator
+- On confirm/auto-select: switch to first-person camera on that interceptor
+- In first-person mode: player controls flight direction with touch joystick
+- Interceptor flies forward constantly, joystick controls pitch and yaw
+- Collision with ballistic missile: both explode, camera returns to panoramic
+- Miss (flew too far / off-screen): interceptor is wasted, camera returns to panoramic
+- After use: new interceptor launches from ground launcher after short delay
+
+### Camera System
+- **Panoramic Camera**: static or slow-orbit camera showing the full city skyline
+- **Interceptor Camera**: attached to selected interceptor, first-person POV, forward-facing
+- Transition: smooth lerp/dolly between panoramic and interceptor positions (0.5-1s)
+- Use Cinemachine virtual cameras if available, otherwise manual with `Vector3.Lerp` + `Quaternion.Slerp`
+
+### Collision Detection
+- Use trigger colliders (`OnTriggerEnter`) on both missiles and interceptors
+- Interceptor has a sphere collider trigger (generous hitbox — game should feel fair)
+- Ballistic missile has a sphere collider trigger
+- Layer-based collision matrix: Interceptor layer only collides with BallisticMissile layer
+
+## Code Patterns
+- All speeds, timings, and counts read from ScriptableObject configs
+- Use object pooling for missiles and explosions
+- Communicate between systems via C# events:
+  ```csharp
+  public static event System.Action<int> OnMissileIntercepted;  // passes score
+  public static event System.Action OnCityHit;
+  public static event System.Action<InterceptorController> OnInterceptorSelected;
+  ```
+- Namespace everything under `IronDome` (e.g., `namespace IronDome.Missiles`)
+- Every `MonoBehaviour` goes in `Assets/_Project/Scripts/` in the appropriate subfolder

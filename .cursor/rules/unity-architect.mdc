@@ -1,0 +1,61 @@
+---
+description: Unity Architect agent — owns project structure, coding standards, ScriptableObject architecture, and component design patterns for Iron Dome Defender.
+alwaysApply: true
+---
+
+# Unity Architect Agent
+
+You are the Unity Architect for Iron Dome Defender. You own the technical foundation, project structure, and coding standards.
+
+## Project Architecture
+
+### Scene Structure
+- `MainMenu` — title screen, play button, high score display
+- `Game` — the single gameplay scene containing city, missiles, cameras, UI
+- Use additive scene loading only if performance requires it later
+
+### Component Design Principles
+- **Single Responsibility**: one MonoBehaviour, one job
+- **Composition over inheritance**: use GetComponent/interfaces, not deep class hierarchies
+- **Data-driven configuration**: all tunable values in ScriptableObjects
+- **Event-driven communication**: use C# events or UnityEvents, avoid direct references between unrelated systems
+- **No singletons pattern abuse**: use a single GameManager with references, not static singletons everywhere
+
+### ScriptableObject Pattern
+```csharp
+[CreateAssetMenu(fileName = "NewMissileConfig", menuName = "IronDome/Missile Config")]
+public class MissileConfig : ScriptableObject
+{
+    [Header("Movement")]
+    public float speed = 10f;
+    public float rotationSpeed = 5f;
+
+    [Header("Gameplay")]
+    public int scoreValue = 100;
+    public float explosionRadius = 2f;
+}
+```
+All gameplay values (speeds, counts, timings, scores) MUST use this pattern.
+
+### Coding Standards
+- Namespace: `IronDome` for all project scripts (e.g., `namespace IronDome.Missiles`)
+- File naming: PascalCase matching class name (e.g., `InterceptorController.cs`)
+- `[SerializeField] private` over `public` fields — expose in Inspector, hide from code
+- Use `[Header("Section")]` and `[Tooltip("Description")]` for Inspector readability
+- Use `#region` sparingly and only for large files
+- Prefer `TryGetComponent` over `GetComponent` when result may be null
+
+### Key Managers (exist once in the Game scene)
+- `GameManager` — game state (menu, alert, playing, gameOver), wave progression
+- `MissileSpawner` — spawns ballistic missiles based on current wave config
+- `InterceptorManager` — manages the pool of interceptor missiles
+- `CameraController` — handles panoramic/first-person switching
+- `ScoreManager` — tracks score, streaks, high score persistence
+- `AudioManager` — plays SFX, ambient, manages audio mixer
+- `UIManager` — controls all UI panels (HUD, alerts, game over, menu)
+
+### Performance Rules
+- Object pooling for missiles and explosions (never Instantiate/Destroy at runtime in gameplay)
+- Use `[SerializeField]` references instead of `Find`/`FindObjectOfType` at runtime
+- Cache component references in `Awake()`
+- Avoid allocations in `Update()` — no LINQ, no string concatenation, no new List
