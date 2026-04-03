@@ -7,23 +7,38 @@ namespace IronDome.CameraSystem
 {
     public class CameraController : MonoBehaviour
     {
-        [Header("Panoramic Settings")]
-        [SerializeField] private Vector3 panoramicPosition = new(0f, 20f, -35f);
-        [SerializeField] private Vector3 panoramicRotation = new(25f, 0f, 0f);
-        [SerializeField] private float panoramicOrbitSpeed = 2f;
-        [SerializeField] private bool enablePanoramicOrbit = true;
+        private enum CameraMode { Orbiting, Gameplay, Following }
+
+        [Header("Panoramic / Main Menu")]
+        [SerializeField] private Vector3 panoramicOffset = new(0f, 20f, -35f);
+        [SerializeField] private Vector3 panoramicLookAt = new(0f, 5f, 0f);
+        [SerializeField] private float panoramicOrbitSpeed = 3f;
+
+        [Header("Gameplay Static View")]
+        [SerializeField] private Vector3 gameplayPosition = new(0f, 18f, -30f);
+        [SerializeField] private Vector3 gameplayLookAt = new(0f, 10f, 15f);
+        [SerializeField] private float gameplayFOV = 55f;
+        [SerializeField] private float toGameplayDuration = 1.5f;
 
         [Header("Transition")]
-        [SerializeField] private float transitionDuration = 0.5f;
+        [SerializeField] private float toInterceptorDuration = 0.7f;
+        [SerializeField] private float toOrbitDuration = 0.6f;
 
-        [Header("References")]
-        [SerializeField] private InterceptorManager interceptorManager;
+        [Header("FOV")]
+        [SerializeField] private float panoramicFOV = 60f;
+        [SerializeField] private float flightFOV = 50f;
+
+        [Header("Screen Shake")]
+        [SerializeField] private float shakeDecay = 5f;
 
         private Camera _camera;
         private Transform _followTarget;
         private bool _isTransitioning;
-        private bool _isFollowing;
-        private float _panoramicOrbitAngle;
+        private CameraMode _mode = CameraMode.Orbiting;
+        private float _orbitAngle;
+
+        private float _shakeIntensity;
+        private float _shakeTimeRemaining;
 
         private void Awake()
         {
@@ -48,26 +63,56 @@ namespace IronDome.CameraSystem
 
         private void Start()
         {
-            SnapToPanoramic();
+            SnapToOrbit();
         }
 
         private void LateUpdate()
         {
             if (_isTransitioning) return;
 
-            if (_isFollowing && _followTarget != null)
+            switch (_mode)
             {
-                transform.SetPositionAndRotation(_followTarget.position, _followTarget.rotation);
+                case CameraMode.Following:
+                    if (_followTarget != null)
+                        transform.SetPositionAndRotation(_followTarget.position, _followTarget.rotation);
+                    break;
+
+                case CameraMode.Orbiting:
+                    _orbitAngle += panoramicOrbitSpeed * Time.deltaTime;
+                    if (_orbitAngle > 360f) _orbitAngle -= 360f;
+                    Quaternion orbitRot = Quaternion.Euler(0f, _orbitAngle, 0f);
+                    transform.position = orbitRot * panoramicOffset;
+                    transform.LookAt(panoramicLookAt);
+                    break;
+
+                case CameraMode.Gameplay:
+                    break;
             }
-            else if (enablePanoramicOrbit && !_isFollowing)
+
+            ApplyScreenShake();
+        }
+
+        public void ScreenShake(float duration, float intensity)
+        {
+            _shakeTimeRemaining = duration;
+            _shakeIntensity = intensity;
+        }
+
+        private void ApplyScreenShake()
+        {
+            if (_shakeTimeRemaining <= 0f) return;
+
+            _shakeTimeRemaining -= Time.deltaTime;
+            float currentIntensity = _shakeIntensity * (_shakeTimeRemaining > 0 ? 1f : 0f);
+            currentIntensity *= Mathf.Clamp01(_shakeTimeRemaining * shakeDecay);
+
+            Vector3 offset = Random.insideUnitSphere * currentIntensity;
+            transform.position += offset;
+
+            if (_shakeTimeRemaining <= 0f)
             {
-                _panoramicOrbitAngle += panoramicOrbitSpeed * Time.deltaTime;
-                Quaternion orbitRot = Quaternion.Euler(0f, _panoramicOrbitAngle, 0f);
-                Vector3 rotatedPos = orbitRot * panoramicPosition;
-                transform.position = rotatedPos;
-                transform.LookAt(Vector3.zero);
-                transform.rotation *= Quaternion.Euler(panoramicRotation.x - transform.eulerAngles.x, 0f, 0f);
-                transform.LookAt(Vector3.up * 5f);
+                _shakeTimeRemaining = 0f;
+                _shakeIntensity = 0f;
             }
         }
 
@@ -76,10 +121,19 @@ namespace IronDome.CameraSystem
             switch (state)
             {
                 case GameState.MainMenu:
+                    StopAllCoroutines();
+                    _isTransitioning = false;
+                    StartCoroutine(TransitionToOrbit());
+                    break;
+
                 case GameState.AlertSequence:
+                    StopAllCoroutines();
+                    _isTransitioning = false;
+                    StartCoroutine(TransitionToGameplay());
+                    break;
+
                 case GameState.Playing:
-                    if (_isFollowing)
-                        StartCoroutine(TransitionToPanoramic());
+                case GameState.GameOver:
                     break;
             }
         }
@@ -87,76 +141,120 @@ namespace IronDome.CameraSystem
         private void HandleInterceptorSelected(GameObject interceptorObj)
         {
             _followTarget = interceptorObj.transform;
+            StopAllCoroutines();
+            _isTransitioning = false;
             StartCoroutine(TransitionToInterceptor());
         }
 
         private void HandleInterceptorDetonated()
         {
-            StartCoroutine(TransitionToPanoramic());
+            StopAllCoroutines();
+            _isTransitioning = false;
+            StartCoroutine(TransitionToGameplay());
         }
 
         private IEnumerator TransitionToInterceptor()
         {
             _isTransitioning = true;
-            _isFollowing = false;
 
             Vector3 startPos = transform.position;
             Quaternion startRot = transform.rotation;
+            float startFOV = _camera.fieldOfView;
             float elapsed = 0f;
 
-            while (elapsed < transitionDuration && _followTarget != null)
+            while (elapsed < toInterceptorDuration && _followTarget != null)
             {
                 elapsed += Time.deltaTime;
-                float t = Mathf.SmoothStep(0f, 1f, elapsed / transitionDuration);
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / toInterceptorDuration);
 
                 transform.position = Vector3.Lerp(startPos, _followTarget.position, t);
                 transform.rotation = Quaternion.Slerp(startRot, _followTarget.rotation, t);
+                _camera.fieldOfView = Mathf.Lerp(startFOV, flightFOV, t);
 
                 yield return null;
             }
 
-            _isFollowing = true;
+            _camera.fieldOfView = flightFOV;
+            _mode = CameraMode.Following;
             _isTransitioning = false;
         }
 
-        private IEnumerator TransitionToPanoramic()
+        private IEnumerator TransitionToGameplay()
         {
             _isTransitioning = true;
-            _isFollowing = false;
             _followTarget = null;
 
             Vector3 startPos = transform.position;
             Quaternion startRot = transform.rotation;
+            float startFOV = _camera.fieldOfView;
 
-            Quaternion orbitRot = Quaternion.Euler(0f, _panoramicOrbitAngle, 0f);
-            Vector3 targetPos = orbitRot * panoramicPosition;
-            Quaternion targetRot = Quaternion.LookRotation((Vector3.up * 5f - targetPos).normalized);
+            Quaternion targetRot = Quaternion.LookRotation((gameplayLookAt - gameplayPosition).normalized);
 
             float elapsed = 0f;
 
-            while (elapsed < transitionDuration)
+            while (elapsed < toGameplayDuration)
             {
                 elapsed += Time.deltaTime;
-                float t = Mathf.SmoothStep(0f, 1f, elapsed / transitionDuration);
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / toGameplayDuration);
 
-                transform.position = Vector3.Lerp(startPos, targetPos, t);
+                transform.position = Vector3.Lerp(startPos, gameplayPosition, t);
                 transform.rotation = Quaternion.Slerp(startRot, targetRot, t);
+                _camera.fieldOfView = Mathf.Lerp(startFOV, gameplayFOV, t);
 
                 yield return null;
             }
 
+            transform.position = gameplayPosition;
+            transform.rotation = targetRot;
+            _camera.fieldOfView = gameplayFOV;
+            _mode = CameraMode.Gameplay;
             _isTransitioning = false;
 
-            if (GameManager.Instance != null)
+            if (GameManager.Instance != null &&
+                GameManager.Instance.CurrentState == GameState.InterceptorFlight)
                 GameManager.Instance.ExitInterceptorFlight();
         }
 
-        private void SnapToPanoramic()
+        private IEnumerator TransitionToOrbit()
         {
-            Quaternion orbitRot = Quaternion.Euler(0f, _panoramicOrbitAngle, 0f);
-            transform.position = orbitRot * panoramicPosition;
-            transform.LookAt(Vector3.up * 5f);
-            _isFollowing = false;
+            _isTransitioning = true;
+            _followTarget = null;
+
+            Vector3 startPos = transform.position;
+            Quaternion startRot = transform.rotation;
+            float startFOV = _camera.fieldOfView;
+
+            Quaternion orbitRot = Quaternion.Euler(0f, _orbitAngle, 0f);
+            Vector3 targetPos = orbitRot * panoramicOffset;
+            Quaternion targetRot = Quaternion.LookRotation((panoramicLookAt - targetPos).normalized);
+
+            float elapsed = 0f;
+
+            while (elapsed < toOrbitDuration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / toOrbitDuration);
+
+                transform.position = Vector3.Lerp(startPos, targetPos, t);
+                transform.rotation = Quaternion.Slerp(startRot, targetRot, t);
+                _camera.fieldOfView = Mathf.Lerp(startFOV, panoramicFOV, t);
+
+                yield return null;
+            }
+
+            _camera.fieldOfView = panoramicFOV;
+            _mode = CameraMode.Orbiting;
+            _isTransitioning = false;
+        }
+
+        private void SnapToOrbit()
+        {
+            Quaternion orbitRot = Quaternion.Euler(0f, _orbitAngle, 0f);
+            transform.position = orbitRot * panoramicOffset;
+            transform.LookAt(panoramicLookAt);
+            _mode = CameraMode.Orbiting;
+            if (_camera != null)
+                _camera.fieldOfView = panoramicFOV;
         }
     }
 }

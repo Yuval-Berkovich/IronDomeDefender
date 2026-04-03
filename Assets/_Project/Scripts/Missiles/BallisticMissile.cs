@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using IronDome.Core;
 using IronDome.Data;
@@ -6,12 +7,37 @@ namespace IronDome.Missiles
 {
     public class BallisticMissile : MonoBehaviour
     {
+        public static readonly HashSet<BallisticMissile> ActiveMissiles = new();
+
         [SerializeField] private MissileConfig config;
 
         private Vector3 _targetPosition;
         private float _currentSpeed;
         private bool _isActive;
         private ObjectPool _pool;
+
+        private void Awake()
+        {
+            if (config == null)
+            {
+                #if UNITY_EDITOR
+                config = UnityEditor.AssetDatabase.LoadAssetAtPath<MissileConfig>(
+                    "Assets/_Project/ScriptableObjects/MissileConfigs/DefaultMissile.asset");
+                #endif
+            }
+            if (config == null)
+                config = Resources.Load<MissileConfig>("DefaultMissile");
+            if (config == null)
+            {
+                config = ScriptableObject.CreateInstance<MissileConfig>();
+                Debug.LogWarning("[BallisticMissile] No MissileConfig found, using runtime defaults.");
+            }
+        }
+
+        private void OnEnable()
+        {
+            ActiveMissiles.Add(this);
+        }
 
         public void Initialize(Vector3 target, float speedMultiplier, ObjectPool pool)
         {
@@ -54,6 +80,8 @@ namespace IronDome.Missiles
         private void Intercepted()
         {
             _isActive = false;
+            if (ExplosionManager.Instance != null)
+                ExplosionManager.Instance.SpawnInterceptionExplosion(transform.position);
             GameEvents.MissileIntercepted(config.scoreValue);
             ReturnToPool();
         }
@@ -61,6 +89,8 @@ namespace IronDome.Missiles
         private void HitCity()
         {
             _isActive = false;
+            if (ExplosionManager.Instance != null)
+                ExplosionManager.Instance.SpawnCityHitExplosion(transform.position);
             GameEvents.CityHit();
             ReturnToPool();
         }
@@ -77,6 +107,7 @@ namespace IronDome.Missiles
         private void OnDisable()
         {
             _isActive = false;
+            ActiveMissiles.Remove(this);
         }
     }
 }

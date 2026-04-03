@@ -19,6 +19,9 @@ namespace IronDome.UI
         private void OnEnable()
         {
             GameEvents.OnGameStateChanged += HandleGameStateChanged;
+
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.AlertSequence)
+                StartCoroutine(PlayAlertSequence());
         }
 
         private void OnDisable()

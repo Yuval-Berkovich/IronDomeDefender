@@ -16,11 +16,13 @@ namespace IronDome.UI
         {
             if (button == null)
                 button = GetComponentInChildren<Button>();
+            if (interceptorManager == null)
+                interceptorManager = FindAnyObjectByType<InterceptorManager>();
         }
 
         private void OnEnable()
         {
-            button.onClick.AddListener(OnDetonatePressed);
+            if (button != null) button.onClick.AddListener(OnDetonatePressed);
             GameEvents.OnGameStateChanged += HandleGameStateChanged;
 
             if (buttonContainer != null)
@@ -29,7 +31,7 @@ namespace IronDome.UI
 
         private void OnDisable()
         {
-            button.onClick.RemoveListener(OnDetonatePressed);
+            if (button != null) button.onClick.RemoveListener(OnDetonatePressed);
             GameEvents.OnGameStateChanged -= HandleGameStateChanged;
         }
 
@@ -42,7 +44,8 @@ namespace IronDome.UI
 
         private void OnDetonatePressed()
         {
-            interceptorManager.DetonatePlayerInterceptor();
+            if (interceptorManager != null)
+                interceptorManager.DetonatePlayerInterceptor();
         }
     }
 }

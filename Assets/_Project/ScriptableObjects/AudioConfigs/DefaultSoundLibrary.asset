@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24a172be40439d14faae1adc416a90b8, type: 3}
+  m_Name: DefaultSoundLibrary
+  m_EditorClassIdentifier: IronDome::IronDome.Data.SoundLibrary
+  alertTone: {fileID: 0}
+  phoneVibration: {fileID: 0}
+  interceptorLaunch: {fileID: 0}
+  interceptorFlightLoop: {fileID: 0}
+  interceptionExplosion: {fileID: 0}
+  missileIncomingLoop: {fileID: 0}
+  cityHitExplosion: {fileID: 0}
+  cityAliveAmbient: {fileID: 0}
+  cityQuietAmbient: {fileID: 0}
+  windAmbient: {fileID: 0}
+  buttonClick: {fileID: 0}
+  scoreTick: {fileID: 0}
+  newHighScore: {fileID: 0}
+  gameOverTone: {fileID: 0}

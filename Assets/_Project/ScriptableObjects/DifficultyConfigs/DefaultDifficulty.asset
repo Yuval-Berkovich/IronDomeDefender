@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c13f5422d9b123e4c8a01f647e5afc78, type: 3}
+  m_Name: DefaultDifficulty
+  m_EditorClassIdentifier: IronDome::IronDome.Data.DifficultyConfig
+  waves:
+  - {fileID: 11400000, guid: 1ecaf182a9dc213408dfe2e22648a738, type: 2}
+  - {fileID: 11400000, guid: 9b2b5ef9cba6323448763dea13b4b112, type: 2}
+  - {fileID: 11400000, guid: cc6140a475c52fd4db66e05dac657bc3, type: 2}
+  - {fileID: 11400000, guid: 06310f2c6a35a7b49b15120f5d26c33b, type: 2}
+  - {fileID: 11400000, guid: 0766ec94438678143a2a9ee27f9f85d9, type: 2}
+  - {fileID: 11400000, guid: c910978d2a377b94dba112edc66727b8, type: 2}
+  - {fileID: 11400000, guid: 4d3c4df07615a924982b59e3d530f85c, type: 2}
+  - {fileID: 11400000, guid: 1e4ce4a383b740f48bd78aba19fce39a, type: 2}
+  - {fileID: 11400000, guid: d084b1d6e3cc8164ab90c14c2f68319d, type: 2}
+  - {fileID: 11400000, guid: 1901a43585d9132449c7da3454f69c95, type: 2}
+  endlessSpeedIncrement: 0.1
+  endlessMissileIncrement: 1
+  maxMissilesPerWave: 8

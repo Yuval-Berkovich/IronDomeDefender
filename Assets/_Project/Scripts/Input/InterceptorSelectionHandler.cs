@@ -20,6 +20,8 @@ namespace IronDome.Input
         {
             if (mainCamera == null)
                 mainCamera = Camera.main;
+            if (interceptorManager == null)
+                interceptorManager = FindAnyObjectByType<InterceptorManager>();
 
             selectableLayer = LayerMask.GetMask("Selectable");
         }

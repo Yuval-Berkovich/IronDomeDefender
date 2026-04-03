@@ -59,4 +59,13 @@ ignore.conf
 *.private
 
 # Cursor
-.cursor/projects/
+.cursor/
+
+# Purchased Unity Asset Store packs (re-download from Asset Store)
+Assets/POLYGRUNT*/
+Assets/BTM_Assets/
+Assets/BTM_Assets.meta
+"Assets/Low Poly Missile Laucher/"
+"Assets/Low Poly Missile Laucher.meta"
+Assets/TextMesh\ Pro/
+Assets/TutorialInfo/

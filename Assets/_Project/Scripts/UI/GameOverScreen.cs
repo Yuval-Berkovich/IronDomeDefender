@@ -22,15 +22,18 @@ namespace IronDome.UI
 
         private void OnEnable()
         {
-            playAgainButton.onClick.AddListener(OnPlayAgain);
-            mainMenuButton.onClick.AddListener(OnMainMenu);
+            if (playAgainButton != null) playAgainButton.onClick.AddListener(OnPlayAgain);
+            if (mainMenuButton != null) mainMenuButton.onClick.AddListener(OnMainMenu);
             GameEvents.OnGameStateChanged += HandleGameStateChanged;
+
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.GameOver)
+                UpdateDisplay();
         }
 
         private void OnDisable()
         {
-            playAgainButton.onClick.RemoveListener(OnPlayAgain);
-            mainMenuButton.onClick.RemoveListener(OnMainMenu);
+            if (playAgainButton != null) playAgainButton.onClick.RemoveListener(OnPlayAgain);
+            if (mainMenuButton != null) mainMenuButton.onClick.RemoveListener(OnMainMenu);
             GameEvents.OnGameStateChanged -= HandleGameStateChanged;
         }
 

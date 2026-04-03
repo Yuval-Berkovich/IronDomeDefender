@@ -24,6 +24,30 @@ namespace IronDome.Missiles
 
         public InterceptorController PlayerControlledInterceptor => _playerControlled;
 
+        private void Awake()
+        {
+            if (interceptorPrefab == null)
+                interceptorPrefab = Resources.Load<GameObject>("Interceptor");
+            if (interceptorPrefab == null)
+            {
+                var prefabPath = "Assets/_Project/Prefabs/Missiles/Interceptor.prefab";
+                #if UNITY_EDITOR
+                interceptorPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                #endif
+            }
+
+            if (launcherPositions == null || launcherPositions.Length == 0)
+            {
+                var launcher1 = GameObject.Find("Launcher_1");
+                var launcher2 = GameObject.Find("Launcher_2");
+                var launchers = new List<Transform>();
+                if (launcher1 != null) launchers.Add(launcher1.transform);
+                if (launcher2 != null) launchers.Add(launcher2.transform);
+                if (launchers.Count > 0)
+                    launcherPositions = launchers.ToArray();
+            }
+        }
+
         private void OnEnable()
         {
             GameEvents.OnGameStateChanged += HandleGameStateChanged;

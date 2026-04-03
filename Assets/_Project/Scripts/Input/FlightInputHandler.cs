@@ -16,6 +16,12 @@ namespace IronDome.Input
         private bool _isFlightActive;
         private Vector2 _currentInput;
 
+        private void Awake()
+        {
+            if (interceptorManager == null)
+                interceptorManager = FindAnyObjectByType<InterceptorManager>();
+        }
+
         private void OnEnable()
         {
             GameEvents.OnGameStateChanged += HandleGameStateChanged;
@@ -33,7 +39,8 @@ namespace IronDome.Input
             if (!_isFlightActive)
             {
                 _currentInput = Vector2.zero;
-                interceptorManager.SetPlayerJoystickInput(Vector2.zero);
+                if (interceptorManager != null)
+                    interceptorManager.SetPlayerJoystickInput(Vector2.zero);
             }
         }
 

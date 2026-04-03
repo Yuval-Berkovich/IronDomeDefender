@@ -12,10 +12,16 @@ namespace IronDome.Missiles
         [SerializeField] private MissileConfig missileConfig;
 
         [Header("Spawn Settings")]
-        [SerializeField] private float spawnDistance = 80f;
-        [SerializeField] private float spawnHeight = 40f;
+        [SerializeField] private float spawnDistance = 100f;
+        [SerializeField] private float spawnHeight = 65f;
         [SerializeField] private Vector3 cityCenter = Vector3.zero;
         [SerializeField] private float cityTargetRadius = 5f;
+
+        [Header("Spawn Direction")]
+        [Tooltip("Base compass angle missiles come from in degrees (0 = +Z direction)")]
+        [SerializeField] private float spawnDirectionAngle = 0f;
+        [Tooltip("Random horizontal spread applied to each missile (+/- degrees)")]
+        [SerializeField] private float horizontalSpreadAngle = 40f;
 
         [Header("References")]
         [SerializeField] private ObjectPool missilePool;
@@ -24,6 +30,26 @@ namespace IronDome.Missiles
         private int _missilesRemainingInWave;
         private int _missilesActiveInWave;
         private bool _isSpawning;
+
+        private void Awake()
+        {
+            if (missilePool == null)
+                missilePool = GetComponent<ObjectPool>();
+            if (missilePool == null)
+                missilePool = FindAnyObjectByType<ObjectPool>();
+
+            if (difficultyConfig == null)
+            {
+                #if UNITY_EDITOR
+                difficultyConfig = UnityEditor.AssetDatabase.LoadAssetAtPath<DifficultyConfig>(
+                    "Assets/_Project/ScriptableObjects/DifficultyConfigs/DefaultDifficulty.asset");
+                #endif
+            }
+            if (difficultyConfig == null)
+            {
+                Debug.LogError("[MissileSpawner] No DifficultyConfig assigned! Missiles will not spawn.");
+            }
+        }
 
         private void OnEnable()
         {
@@ -47,7 +73,8 @@ namespace IronDome.Missiles
             {
                 StopAllCoroutines();
                 _isSpawning = false;
-                missilePool.ReturnAll();
+                if (missilePool != null)
+                    missilePool.ReturnAll();
             }
         }
 
@@ -118,14 +145,13 @@ namespace IronDome.Missiles
 
         private void SpawnMissile(float speedMultiplier, float angleRange)
         {
-            float angle = Random.Range(0f, 360f);
-            float offsetAngle = Random.Range(-angleRange, angleRange);
-            float totalAngle = (angle + offsetAngle) * Mathf.Deg2Rad;
+            float spread = Random.Range(-horizontalSpreadAngle, horizontalSpreadAngle);
+            float rad = (spawnDirectionAngle + spread) * Mathf.Deg2Rad;
 
             Vector3 spawnPos = new Vector3(
-                Mathf.Sin(totalAngle) * spawnDistance,
+                Mathf.Sin(rad) * spawnDistance,
                 spawnHeight,
-                Mathf.Cos(totalAngle) * spawnDistance
+                Mathf.Cos(rad) * spawnDistance
             );
 
             Vector3 targetPos = cityCenter + new Vector3(

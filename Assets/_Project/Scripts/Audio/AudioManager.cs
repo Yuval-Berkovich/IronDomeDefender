@@ -44,6 +44,37 @@ namespace IronDome.Audio
             ApplyMuteState();
 
             SetupSFXPool();
+            FillMissingSoundsWithSynthetics();
+        }
+
+        private void FillMissingSoundsWithSynthetics()
+        {
+            if (soundLibrary == null)
+            {
+                soundLibrary = ScriptableObject.CreateInstance<SoundLibrary>();
+                Debug.Log("[AudioManager] No SoundLibrary assigned, created runtime instance with synthetic sounds.");
+            }
+
+            if (soundLibrary.alertTone == null)
+                soundLibrary.alertTone = SyntheticSoundGenerator.GenerateAlertTone();
+            if (soundLibrary.interceptionExplosion == null)
+                soundLibrary.interceptionExplosion = SyntheticSoundGenerator.GenerateExplosionBurst();
+            if (soundLibrary.cityHitExplosion == null)
+                soundLibrary.cityHitExplosion = SyntheticSoundGenerator.GenerateLargeExplosion();
+            if (soundLibrary.interceptorLaunch == null)
+                soundLibrary.interceptorLaunch = SyntheticSoundGenerator.GenerateLaunchWhoosh();
+            if (soundLibrary.interceptorFlightLoop == null)
+                soundLibrary.interceptorFlightLoop = SyntheticSoundGenerator.GenerateFlightLoop();
+            if (soundLibrary.missileIncomingLoop == null)
+                soundLibrary.missileIncomingLoop = SyntheticSoundGenerator.GenerateMissileIncoming();
+            if (soundLibrary.windAmbient == null)
+                soundLibrary.windAmbient = SyntheticSoundGenerator.GenerateWindLoop();
+            if (soundLibrary.scoreTick == null)
+                soundLibrary.scoreTick = SyntheticSoundGenerator.GenerateScoreTick();
+            if (soundLibrary.newHighScore == null)
+                soundLibrary.newHighScore = SyntheticSoundGenerator.GenerateNewHighScore();
+            if (soundLibrary.gameOverTone == null)
+                soundLibrary.gameOverTone = SyntheticSoundGenerator.GenerateGameOverTone();
         }
 
         private void OnEnable()

@@ -17,8 +17,20 @@ namespace IronDome.Core
             if (poolParent == null)
                 poolParent = transform;
 
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[ObjectPool] No prefab assigned on {gameObject.name}. Pool will create on demand if prefab is set later.");
+                return;
+            }
+
             for (int i = 0; i < initialSize; i++)
                 CreateInstance();
+        }
+
+        public void SetPrefab(GameObject newPrefab)
+        {
+            if (prefab == null)
+                prefab = newPrefab;
         }
 
         private GameObject CreateInstance()

@@ -1,5 +1,5 @@
-using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using TMPro;
 using IronDome.Core;
 
@@ -25,6 +25,13 @@ namespace IronDome.UI
         private void OnEnable()
         {
             GameEvents.OnGameStateChanged += HandleGameStateChanged;
+
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.MainMenu)
+            {
+                _isActive = true;
+                _waitingForTap = true;
+                UpdateHighScoreDisplay();
+            }
         }
 
         private void OnDisable()
@@ -53,7 +60,7 @@ namespace IronDome.UI
 
             PulseTapText();
 
-            if (_waitingForTap && (UnityEngine.Input.GetMouseButtonDown(0) || IsTouchBegan()))
+            if (_waitingForTap && WasTapPerformed())
             {
                 _waitingForTap = false;
                 if (GameManager.Instance != null)
@@ -71,9 +78,17 @@ namespace IronDome.UI
             tapToPlayText.color = c;
         }
 
-        private bool IsTouchBegan()
+        private bool WasTapPerformed()
         {
-            return UnityEngine.Input.touchCount > 0 && UnityEngine.Input.GetTouch(0).phase == TouchPhase.Began;
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                return true;
+
+            var touchscreen = Touchscreen.current;
+            if (touchscreen != null && touchscreen.primaryTouch.press.wasPressedThisFrame)
+                return true;
+
+            return false;
         }
 
         private void UpdateHighScoreDisplay()

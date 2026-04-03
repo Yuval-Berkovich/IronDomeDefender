@@ -7,7 +7,7 @@ namespace IronDome.Data
     {
         [Header("Movement")]
         [Tooltip("Speed at which the missile travels toward its target")]
-        public float speed = 8f;
+        public float speed = 4f;
 
         [Tooltip("How quickly the missile can adjust its trajectory")]
         public float rotationSpeed = 2f;

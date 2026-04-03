@@ -28,6 +28,11 @@ namespace IronDome.Core
                 return;
             }
             Instance = this;
+
+            if (scoreManager == null)
+                scoreManager = GetComponent<ScoreManager>();
+            if (scoreManager == null)
+                scoreManager = FindAnyObjectByType<ScoreManager>();
         }
 
         private void OnEnable()
@@ -46,13 +51,15 @@ namespace IronDome.Core
 
         private void Start()
         {
+            _currentState = GameState.None;
             SetState(GameState.MainMenu);
         }
 
         public void StartGame()
         {
             _currentWave = 0;
-            scoreManager.ResetScore();
+            if (scoreManager != null)
+                scoreManager.ResetScore();
             SetState(GameState.AlertSequence);
         }
 
